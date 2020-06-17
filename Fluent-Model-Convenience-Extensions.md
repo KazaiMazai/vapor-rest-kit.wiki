@@ -60,53 +60,53 @@ func configureDatabaseInitialMigrations(_ app: Application) {
     app.migrations.add(User.createInitialMigration()) 
 }
 ```
+ 
+### SiblingRepresentable
+#### How to stop suffering from Siblings pivot models boiler plate
 
-3. PROFIT!
+Short-cut for creating many-to-many relations.
 
+1. Define whatever as SiblingRepresentable (enum for example)
 
-    ### SiblingRepresentable
-    #### How to stop suffering from Siblings pivot models boiler plate
-
-    Short-cut for creating many-to-many relations.
-
-    1. Define whatever as SiblingRepresentable (enum for example)
-
-    ```swift
-    extension Todo {
-        enum Relations {
-            enum RelatedTags: SiblingRepresentable {
-                typealias From = Todo
-                typealias To = Tag
-                typealias Through = SiblingModel<Todo, Tag, Self>
-            }
+```swift
+extension Todo {
+    enum Relations {
+        enum RelatedTags: SiblingRepresentable {
+            typealias From = Todo
+            typealias To = Tag
+            typealias Through = SiblingModel<Todo, Tag, Self>
         }
     }
+}
 
-    ```
+```
 
-    2. Add corresponding property with @Siblings property wrapper
+2. Add corresponding property with @Siblings property wrapper
 
-    ```swift
-    final class User: Model, Content {
-        static let schema = "users"
+```swift
+final class User: Model, Content {
+    static let schema = "users"
 
-        @ID(key: .id)
-        var id: UUID?
+    @ID(key: .id)
+    var id: UUID?
 
-        @Siblings(through: Relations.RelatedTags.through, from: \.$from, to: \.$to)
-        var relatedTags: [Tag]
-    }
-    ```
+    @Siblings(through: Relations.RelatedTags.through, from: \.$from, to: \.$to)
+    var relatedTags: [Tag]
+}
+```
 
-    3. Add initial migration for pivot Fluent model representing the sibling after related models:
+3. Add initial migration for pivot Fluent model representing the sibling after related models:
 
-    ```swift
-    private func configureDatabaseInitialMigrations(_ app: Application) {
-        app.migrations.add(Todo.createInitialMigration())
-        app.migrations.add(Tag.createInitialMigration()) 
-        app.migrations.add(Todo.Relations.RelatedTags.Through.createInitialMigration())
-    }
+```swift
+private func configureDatabaseInitialMigrations(_ app: Application) {
+    app.migrations.add(Todo.createInitialMigration())
+    app.migrations.add(Tag.createInitialMigration()) 
+    app.migrations.add(Todo.Relations.RelatedTags.Through.createInitialMigration())
+}
 
-    ```
+```
 
-    4. Profit! No need to feel pain from pivot models manual creation any more.
+4. Profit! No need to feel pain from pivot models manual creation any more.
+
+    
+    
